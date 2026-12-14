@@ -27,6 +27,13 @@ export function parseNumber(text) {
   return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null;
 }
 
+// Posun na nejbližší násobek kroku ve směru dir (+1 / -1), nikdy pod nulu.
+export function stepValue(value, step, dir) {
+  const units = (value ?? 0) / step;
+  const next = dir > 0 ? Math.floor(units + 1e-9) + 1 : Math.ceil(units - 1e-9) - 1;
+  return Math.max(0, next) * step;
+}
+
 export function localDate(time = Date.now()) {
   const d = new Date(time);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

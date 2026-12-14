@@ -74,6 +74,19 @@ function homeView() {
     <p class="muted">Posledních 7 dní: ${count}× v posilce${last ? ` · naposledy ${esc(last.workoutName)} (${day(last.end)})` : ''}</p>`;
 }
 
+const STEP = { w: 1.25, r: 1 };
+
+function stepper(field, label, unit, value, e, s) {
+  const button = (dir, sign, word) =>
+    `<button class="icon" aria-label="${word} ${label.toLowerCase()}, série ${s + 1}" data-act="step" data-field="${field}" data-e="${e}" data-s="${s}" data-dir="${dir}">${sign}</button>`;
+  return `<div class="stepper ${field}">
+    ${button(-1, '−', 'Ubrat')}
+    <input inputmode="${field === 'w' ? 'decimal' : 'numeric'}" aria-label="${label}, série ${s + 1}" value="${value}" data-field="${field}" data-e="${e}" data-s="${s}">
+    ${button(1, '+', 'Přidat')}
+    <span class="muted">${unit}</span>
+  </div>`;
+}
+
 function sessionView() {
   const s = state.active;
   const plan = state.workouts.find((w) => w.id === s.workoutId);
@@ -88,12 +101,11 @@ function sessionView() {
         ${prev.length ? `<p class="muted">Minule: ${prev.map(setText).join(', ')}</p>` : ''}
         ${best ? `<p class="muted">Rekord: ${setText(best)}</p>` : ''}
         ${ex && prev.length && L.shouldAddWeight(ex, prev) ? '<p class="tip">↑ Minule splněno, přidej váhu</p>' : ''}
-        <div class="set head"><span></span><span>kg</span><span>opakování</span><span></span></div>
         ${entry.sets.map((set, si) => `<div class="set ${set.done ? 'done' : ''}">
-          <span class="muted">${si + 1}</span>
-          <input inputmode="decimal" aria-label="Váha, série ${si + 1}" value="${num(set.w)}" data-field="w" data-e="${ei}" data-s="${si}">
-          <input inputmode="numeric" aria-label="Opakování, série ${si + 1}" value="${set.r ?? ''}" data-field="r" data-e="${ei}" data-s="${si}">
-          <button aria-label="Hotovo, série ${si + 1}" aria-pressed="${set.done}" data-act="done" data-e="${ei}" data-s="${si}">✓</button>
+          <span class="muted num">${si + 1}</span>
+          ${stepper('w', 'Váha', 'kg', num(set.w), ei, si)}
+          ${stepper('r', 'Opakování', 'op.', set.r ?? '', ei, si)}
+          <button class="check" aria-label="Hotovo, série ${si + 1}" aria-pressed="${set.done}" data-act="done" data-e="${ei}" data-s="${si}">✓</button>
         </div>`).join('')}
         <div class="row" style="margin-top:8px">
           <button data-act="set-add" data-e="${ei}">+ série</button>
@@ -279,6 +291,10 @@ const actions = {
     state.restEnd = Date.now() + (ex?.rest ?? 120) * 1000;
     audio ??= new AudioContext();
     audio.resume();
+  },
+  step({ field, e, s, dir }) {
+    const set = state.active.entries[e].sets[s];
+    set[field] = L.stepValue(set[field], STEP[field], Number(dir));
   },
   'set-add'({ e }) {
     const { sets } = state.active.entries[e];

@@ -25,18 +25,26 @@ button, input, select {
   background: var(--field); min-height: 44px; padding: 8px 12px;
 }
 input, select { width: 100%; }
-button { cursor: pointer; font-weight: 600; }
+button { cursor: pointer; font-weight: 600; touch-action: manipulation; }
 button.primary { background: var(--accent); color: var(--on-accent); }
 button.big { width: 100%; min-height: 56px; font-size: 18px; margin-top: 8px; }
 button.danger { color: var(--danger); background: transparent; }
 button.icon { min-width: 44px; padding: 8px; }
 label { display: block; font-size: 12px; color: var(--muted); }
 .fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
-.set { display: grid; grid-template-columns: 24px 1fr 1fr 52px; gap: 8px; align-items: center; margin-top: 8px; }
-.set input { text-align: center; }
+.set {
+  display: grid; grid-template-columns: 18px 1fr 52px; grid-template-areas: "n w c" "n r c";
+  gap: 6px 8px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line);
+}
+.num { grid-area: n; }
+.stepper { display: grid; grid-template-columns: 48px 1fr 48px 24px; gap: 4px; align-items: center; }
+.stepper.w { grid-area: w; }
+.stepper.r { grid-area: r; }
+.stepper input { text-align: center; min-width: 0; padding: 8px 2px; }
+.stepper button { font-size: 22px; user-select: none; -webkit-user-select: none; }
+.check { grid-area: c; align-self: stretch; }
 .set.done input { background: transparent; color: var(--accent); }
-.set.done button { background: var(--accent); color: var(--on-accent); }
-.head { font-size: 12px; color: var(--muted); text-align: center; }
+.set.done .check { background: var(--accent); color: var(--on-accent); }
 .tip { color: var(--accent); font-size: 14px; font-weight: 600; }
 .list { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
 svg.chart { width: 100%; height: auto; display: block; margin-top: 8px; }

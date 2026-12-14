@@ -1,4 +1,5 @@
 import * as L from './logic.js';
+import { VERSION } from './version.js';
 
 const KEY = 'nextlift';
 const view = document.getElementById('view');
@@ -207,7 +208,8 @@ function dataView() {
     <div class="card">
       <h2>Instalace na iPhone</h2>
       <p class="muted">Otevři stránku v Safari, klepni na Sdílet a zvol „Přidat na plochu“. Pak appku otevírej z ikony.</p>
-    </div>`;
+    </div>
+    <p class="muted">Verze ${VERSION}</p>`;
 }
 
 const views = {
@@ -257,7 +259,19 @@ async function keepAwake() {
   if (wakeLock && !wakeLock.released) return;
   try { wakeLock = await navigator.wakeLock?.request('screen'); } catch { /* nepodporováno */ }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+// Po návratu do appky i po spuštění zkontroluje novou verzi. Rozdělaný trénink je uložený, obnovení nic neztratí.
+async function checkVersion() {
+  try {
+    const text = await (await fetch('version.js', { cache: 'no-store' })).text();
+    const latest = text.match(/VERSION = '([^']+)'/)?.[1];
+    // Pro každou verzi jen jeden pokus, ať se stránka nezacyklí.
+    if (latest && latest !== VERSION && sessionStorage.getItem('reloadedFor') !== latest) {
+      sessionStorage.setItem('reloadedFor', latest);
+      location.reload();
+    }
+  } catch { /* bez signálu */ }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); checkVersion(); } });
 
 /* ---------- akce ---------- */
 
@@ -419,5 +433,6 @@ document.addEventListener('submit', (event) => {
 });
 
 navigator.storage?.persist?.();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
 render();
+checkVersion();

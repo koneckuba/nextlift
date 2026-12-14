@@ -76,14 +76,13 @@ function homeView() {
 
 const STEP = { w: 1.25, r: 1 };
 
-function stepper(field, label, unit, value, e, s) {
+function stepper(field, label, value, e, s) {
   const button = (dir, sign, word) =>
     `<button class="icon" aria-label="${word} ${label.toLowerCase()}, série ${s + 1}" data-act="step" data-field="${field}" data-e="${e}" data-s="${s}" data-dir="${dir}">${sign}</button>`;
   return `<div class="stepper ${field}">
     ${button(-1, '−', 'Ubrat')}
     <input inputmode="${field === 'w' ? 'decimal' : 'numeric'}" aria-label="${label}, série ${s + 1}" value="${value}" data-field="${field}" data-e="${e}" data-s="${s}">
     ${button(1, '+', 'Přidat')}
-    <span class="muted">${unit}</span>
   </div>`;
 }
 
@@ -101,10 +100,10 @@ function sessionView() {
         ${prev.length ? `<p class="muted">Minule: ${prev.map(setText).join(', ')}</p>` : ''}
         ${best ? `<p class="muted">Rekord: ${setText(best)}</p>` : ''}
         ${ex && prev.length && L.shouldAddWeight(ex, prev) ? '<p class="tip">↑ Minule splněno, přidej váhu</p>' : ''}
+        <div class="set head"><span>kg</span><span>opakování</span><span></span></div>
         ${entry.sets.map((set, si) => `<div class="set ${set.done ? 'done' : ''}">
-          <span class="muted num">${si + 1}</span>
-          ${stepper('w', 'Váha', 'kg', num(set.w), ei, si)}
-          ${stepper('r', 'Opakování', 'op.', set.r ?? '', ei, si)}
+          ${stepper('w', 'Váha', num(set.w), ei, si)}
+          ${stepper('r', 'Opakování', set.r ?? '', ei, si)}
           <button class="check" aria-label="Hotovo, série ${si + 1}" aria-pressed="${set.done}" data-act="done" data-e="${ei}" data-s="${si}">✓</button>
         </div>`).join('')}
         <div class="row" style="margin-top:8px">
@@ -379,6 +378,21 @@ document.addEventListener('input', ({ target }) => {
     state.workouts[w].exercises[e][key] = key === 'sets' ? Math.min(20, Math.max(1, Math.round(value))) : Math.round(value);
   }
   save();
+});
+
+// Klepnutí do čísla ho vymaže, ať se dá rovnou psát. Bez psaní se po odchodu vrátí.
+const isNumberField = (el) => el.matches('input[data-field][inputmode]');
+document.addEventListener('focusin', ({ target }) => {
+  if (!isNumberField(target) || !target.value) return;
+  target.dataset.prev = target.placeholder = target.value;
+  target.value = '';
+});
+document.addEventListener('input', ({ target }) => { delete target.dataset.prev; });
+document.addEventListener('focusout', ({ target }) => {
+  if (!isNumberField(target)) return;
+  if (target.dataset.prev !== undefined) target.value = target.dataset.prev;
+  delete target.dataset.prev;
+  target.placeholder = '';
 });
 
 document.addEventListener('change', async ({ target }) => {

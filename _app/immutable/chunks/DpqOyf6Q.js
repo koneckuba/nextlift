@@ -1,0 +1,1 @@
+var e=e=>e==null?``:String(Math.round(e*100)/100).replace(`.`,`,`),t=t=>`${e(t.w)} kg × ${t.r}`,n=e=>new Date(e).toLocaleDateString(`cs-CZ`,{weekday:`short`,day:`numeric`,month:`numeric`}),r=e=>e.split(`-`).reverse().slice(0,2).map(Number).join(`. `)+`.`;export{t as i,r as n,e as r,n as t};

@@ -1,0 +1,1 @@
+var e;function t(){e??=new AudioContext,e.resume()}function n(){if(!e)return;let t=e.createOscillator();t.frequency.value=880,t.connect(e.destination),t.start(),t.stop(e.currentTime+.35)}export{t as n,n as t};
